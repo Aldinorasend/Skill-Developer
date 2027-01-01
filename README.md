@@ -1,23 +1,25 @@
 # Skill Developer
 
-One way of working for every AI coding agent you use. Each agent replies in Bahasa Indonesia, names its mode, sends a plan with trade-offs before it edits anything, works in small parts, and ends each part with the same report. You steer it with a few words and review one small part at a time.
+Bahasa Indonesia · [English](README.en.md). Kalau mengubah satu file, ubah juga yang lain supaya isinya tetap sama.
 
-## What is inside
+Satu cara kerja yang sama untuk semua AI coding agent yang kamu pakai. Setiap agent membalas dalam Bahasa Indonesia dan menyebut mode-nya di awal. Sebelum mengedit apa pun, agent mengirim plan beserta trade-off (perbandingan untung-rugi tiap opsi). Pekerjaan dibagi jadi part kecil, dan setiap part ditutup dengan laporan yang formatnya selalu sama. Kamu cukup mengarahkan dengan beberapa kata, lalu mereview satu part kecil setiap kali.
 
-| Path | What it is | Status |
+## Isi repo
+
+| Path | Isinya | Status |
 |---|---|---|
-| `router/ROUTER.md` | The always-on rules: modes, plan first, trade-offs, approval, size limits, hand-off report | Ready |
-| `sync.ps1` | Installs the router and the skills into every agent it finds | Ready |
-| `skills/mode-think` | Brainstorm and Discuss: options, evidence, recommendation | Ready |
-| `skills/mode-plan` | The plan, approval, one part at a time, and the hand-off report | Ready |
-| `skills/mode-slicing` | UI-only work: what may and may not change | Ready |
-| `skills/mode-qa` | Writing and running tests, known-bug marks, and the QA report | Ready |
-| `skills/audit` | One audit skill for mobile, web, backend, and integration, with P0–P5 levels, per-platform checklists in `references/`, and a scanner in `scripts/scan.py` (needs Python 3) | Ready |
-| `dist/` | Zip files and paste-ready text for apps that cannot read files | Planned (part 5) |
+| `router/ROUTER.md` | Aturan yang selalu aktif: mode, plan dulu, trade-off, approval, batas ukuran, dan laporan hand-off | Siap |
+| `sync.ps1` | Memasang router dan skills ke setiap agent yang ditemukan | Siap |
+| `skills/mode-think` | Brainstorm dan Discuss: opsi, bukti, rekomendasi | Siap |
+| `skills/mode-plan` | Plan, approval, kerja satu part setiap kali, dan laporan hand-off | Siap |
+| `skills/mode-slicing` | Kerja khusus UI: apa yang boleh dan tidak boleh diubah | Siap |
+| `skills/mode-qa` | Menulis dan menjalankan test, menandai bug yang sudah diketahui, dan laporan QA | Siap |
+| `skills/audit` | Satu skill audit untuk mobile, web, backend, dan integrasi. Pakai level P0–P5, checklist per platform di `references/`, dan scanner di `scripts/scan.py` (butuh Python 3) | Siap |
+| `dist/` | File zip dan teks siap tempel untuk aplikasi yang tidak bisa membaca file | Direncanakan (part 5) |
 
-The router is always loaded, so its rules apply even when no skill matches the request. Skills hold the longer checklists and load only when a mode needs them.
+Router selalu dimuat, jadi aturannya tetap berlaku walaupun tidak ada skill yang cocok dengan permintaan. Skills berisi checklist yang lebih panjang, dan hanya dimuat saat sebuah mode membutuhkannya.
 
-## Install
+## Cara pasang
 
 ```powershell
 git clone https://github.com/Aldinorasend/Skill-Developer.git
@@ -25,83 +27,95 @@ cd Skill-Developer
 powershell -ExecutionPolicy Bypass -File .\sync.ps1
 ```
 
-On macOS or Linux, run `pwsh ./sync.ps1`. Restart each agent afterwards, because most read their instruction file only when a session starts.
+Di macOS atau Linux, jalankan `pwsh ./sync.ps1`. Setelah itu restart setiap agent, karena kebanyakan agent hanya membaca file instruksinya saat sesi dimulai.
 
-The script writes the router between two markers, `<!-- skill-developer:router:begin -->` and `<!-- skill-developer:router:end -->`. Anything else in the file stays, such as another tool's block. Before it changes a file that has content, it copies the file to `~/.agents/backup/<date-time>/`. It skips agents whose folder does not exist.
+Script menulis router di antara dua marker (penanda), `<!-- skill-developer:router:begin -->` dan `<!-- skill-developer:router:end -->`. Isi lain di file itu tidak disentuh, misalnya blok milik tool lain.
+- Sebelum mengubah file yang sudah berisi, script menyalinnya dulu ke `~/.agents/backup/<tanggal-jam>/`.
+- Agent yang folder-nya tidak ada akan dilewati.
 
-Skills are copied whole into `~/.agents/skills/` and `~/.claude/skills/`. Each copy gets a `.skill-developer` file, so the script knows which copies it owns. It refuses to overwrite a skill of the same name that it did not install, and it backs up a copy before replacing it.
+Skills disalin utuh ke `~/.agents/skills/` dan `~/.claude/skills/`. Setiap salinan diberi file `.skill-developer`, supaya script tahu salinan mana yang ia pasang.
+- Script menolak menimpa skill bernama sama yang tidak ia pasang.
+- Sebelum mengganti salinan, script membuat backup-nya dulu.
 
-| Agent | File the script writes |
+| Agent | File yang ditulis script |
 |---|---|
-| Claude Code (also inside T3 Code) | `~/.claude/CLAUDE.md` |
+| Claude Code (termasuk di dalam T3 Code) | `~/.claude/CLAUDE.md` |
 | Codex | `~/.codex/AGENTS.md` |
 | Gemini CLI | `~/.gemini/GEMINI.md` |
 | OpenCode | `~/.config/opencode/AGENTS.md` |
 | GitHub Copilot CLI | `~/.copilot/copilot-instructions.md` |
 
-| Skill folder | Read by |
+| Folder skill | Dibaca oleh |
 |---|---|
 | `~/.agents/skills/` | Codex, Cursor, Gemini CLI, Copilot CLI, OpenCode |
-| `~/.claude/skills/` | Claude Code. Cursor and OpenCode read it too, so they may list each skill twice |
+| `~/.claude/skills/` | Claude Code. Cursor dan OpenCode juga membacanya, jadi setiap skill bisa muncul dua kali |
 
-For Claude Desktop, claude.ai, and ChatGPT, upload a skill folder as a zip in the app's skill settings. ChatGPT offers skills only on some plans.
+Untuk Claude Desktop, claude.ai, dan ChatGPT, upload folder skill sebagai zip lewat pengaturan skill di aplikasinya. Di ChatGPT, skills hanya tersedia di paket tertentu.
 
-Apps that keep instructions in their settings need a manual paste of `router/ROUTER.md`:
+Aplikasi yang menyimpan instruksi di pengaturannya perlu kamu tempel `router/ROUTER.md` secara manual:
 
-| App | Where to paste |
+| Aplikasi | Tempel di |
 |---|---|
 | Cursor | Settings, Rules, User Rules |
-| Claude Desktop and claude.ai | Settings, Profile, personal preferences |
-| ChatGPT | Settings, Personalization, custom instructions. Long text may not fit, so paste the Modes and Approval sections first |
+| Claude Desktop dan claude.ai | Settings, Profile, personal preferences |
+| ChatGPT | Settings, Personalization, custom instructions. Teks panjang mungkin tidak muat, jadi tempel bagian Modes dan Approval lebih dulu |
 
-## Check that it works
+## Cek apakah sudah jalan
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\sync.ps1 -Check
 ```
 
-Each line says `ok`, `outdated`, or `skip`, and the script exits with code 1 if anything is outdated.
+Setiap baris berisi `ok`, `outdated`, atau `skip`. Kalau ada yang `outdated` (versinya sudah lama), script keluar dengan kode 1.
 
-Then open a new session in an agent and send `fix this typo`. It should start with `Mode: Chore` and send a plan in Bahasa Indonesia instead of editing. To see the skills, run `/skills` in Claude Code, or `/skills list` in Gemini CLI and Copilot CLI.
+Lalu buka sesi baru di salah satu agent dan kirim `fix this typo`. Agent harus membalas diawali `Mode: Chore` dan mengirim plan dalam Bahasa Indonesia, tanpa langsung mengedit.
 
-## How to steer
+Untuk melihat daftar skills:
+- Claude Code: jalankan `/skills`.
+- Gemini CLI dan Copilot CLI: jalankan `/skills list`.
 
-| You write | The agent |
+## Cara mengarahkan agent
+
+| Kamu tulis | Yang dilakukan agent |
 |---|---|
-| `brainstorm ways to show promos` | Compares options in a table and recommends one. Edits nothing |
-| `explain why the home screen goes blank` | Answers with `file:line` evidence. Edits nothing |
-| `audit the home feature` | Reports findings. Edits nothing except the report |
-| `write tests for the deal mapper` | QA: writes and runs tests, never app code |
-| `slicing the promo card from this design` | Sends a plan for UI-only changes |
-| `integrate the promo section with the API` | Sends a plan with the API contract and open questions |
-| `refactor the duplicated mapper` | Sends a plan for the clean-up |
+| `brainstorm ways to show promos` | Membandingkan opsi dalam tabel dan merekomendasikan satu. Tidak mengedit apa pun |
+| `explain why the home screen goes blank` | Menjawab dengan bukti `file:line`. Tidak mengedit apa pun |
+| `audit the home feature` | Melaporkan temuan. Tidak mengedit apa pun selain file laporan |
+| `write tests for the deal mapper` | QA: menulis dan menjalankan test, tidak pernah mengubah kode app |
+| `slicing the promo card from this design` | Mengirim plan untuk perubahan khusus UI |
+| `integrate the promo section with the API` | Mengirim plan berisi kontrak API dan pertanyaan yang belum terjawab |
+| `refactor the duplicated mapper` | Mengirim plan untuk merapikan kode |
 
-| Reply | Meaning |
+| Balasan | Artinya |
 |---|---|
-| `ok`, `go`, `gas` | Approve the whole plan |
-| `go part 1`, `gas part 1` | Approve only part 1 |
-| `next`, `lanjut` | Start the next part |
-| `why option B?` | A question, not approval. The agent answers and waits |
-| `no plan`, `tanpa plan` | Skip the plan for this request |
-| `stop` | Stop now and report what is done and what is half done |
+| `ok`, `go`, `gas` | Setujui seluruh plan |
+| `go part 1`, `gas part 1` | Setujui part 1 saja |
+| `next`, `lanjut` | Mulai part berikutnya |
+| `why option B?` | Ini pertanyaan, bukan approval. Agent menjawab lalu menunggu |
+| `no plan`, `tanpa plan` | Lewati plan untuk permintaan ini |
+| `stop` | Berhenti sekarang, lalu laporkan apa yang sudah selesai dan apa yang baru setengah jalan |
 
-Indonesian and English words both work.
+Kata dalam Bahasa Indonesia maupun bahasa Inggris sama-sama bisa dipakai.
 
-## Change the rules
+## Mengubah aturan
 
-1. Edit `router/ROUTER.md` or a `SKILL.md` in `skills/`. Keep instructions in English and the output templates in Bahasa Indonesia.
-2. Run `.\sync.ps1`, then `.\sync.ps1 -Check`.
-3. Paste the new text into the apps in the manual table.
-4. Commit and push, so other machines get the same version.
+1. Edit `router/ROUTER.md` atau `SKILL.md` di `skills/`. Tulis instruksinya dalam bahasa Inggris, dan template output-nya dalam Bahasa Indonesia.
+2. Jalankan `.\sync.ps1`, lalu `.\sync.ps1 -Check`.
+3. Tempel teks baru ke aplikasi yang ada di tabel tempel manual.
+4. Commit dan push, supaya komputer lain mendapat versi yang sama.
+5. Kalau isi README berubah, ubah juga `README.en.md`.
 
-Never edit the copies in each agent's file, because the next sync replaces them.
+Jangan edit salinan di file masing-masing agent, karena sync berikutnya akan menimpanya.
 
-## Which rules win
+## Aturan mana yang menang
 
-1. The project's own `AGENTS.md`, `CLAUDE.md`, or similar file, for its paths, commands, and limits.
-2. This router.
-3. Style rules such as caveman or ponytail, which set only the voice.
+1. `AGENTS.md`, `CLAUDE.md`, atau file sejenis milik proyek, untuk path, perintah, dan batas ukuran proyek itu.
+2. Router ini.
+3. Aturan gaya seperti caveman atau ponytail, yang hanya mengatur gaya bahasa.
 
-## Remove it
+## Menghapus
 
-Delete everything between the two markers, markers included, in each file from the install table. Delete each skill folder that holds a `.skill-developer` file. Older versions of each file are in `~/.agents/backup/`.
+1. Di setiap file pada tabel pemasangan, hapus semua isi di antara kedua marker, termasuk marker-nya.
+2. Hapus setiap folder skill yang berisi file `.skill-developer`.
+
+Versi lama setiap file ada di `~/.agents/backup/`.
