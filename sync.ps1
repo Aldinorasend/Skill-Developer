@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-Installs router/ROUTER.md into the global instruction file of every agent found on this machine.
+Installs router/ROUTER.md into the global instruction file of every agent found on this machine,
+and copies each folder in skills/ into the shared skill folders.
 
 .EXAMPLE
 powershell -ExecutionPolicy Bypass -File .\sync.ps1          # install or update
@@ -63,6 +64,59 @@ foreach ($t in $targets) {
     }
     [IO.File]::WriteAllText($path, $new, $Utf8)
     Write-Host "updated   $($t.Agent): $path"
+}
+
+# Skills: each folder in skills/ is copied whole into every shared skill folder.
+# Codex, Cursor, Gemini CLI, Copilot CLI, and OpenCode read ~/.agents/skills; Claude Code reads ~/.claude/skills.
+$skillRoots = @(
+    @{ Parent = '.agents'; Dir = '.agents/skills' },
+    @{ Parent = '.claude'; Dir = '.claude/skills' }
+)
+$Marker = '.skill-developer'
+
+function Get-Tree([string]$dir) {
+    $full = (Resolve-Path -LiteralPath $dir).Path
+    $map = @{}
+    Get-ChildItem -LiteralPath $full -Recurse -File -Force | ForEach-Object {
+        $rel = $_.FullName.Substring($full.Length).TrimStart('\', '/').Replace('\', '/')
+        if ($rel -ne $Marker) { $map[$rel] = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
+    }
+    $map
+}
+
+function Test-SameTree($a, $b) {
+    if ($a.Count -ne $b.Count) { return $false }
+    foreach ($k in $a.Keys) { if ($b[$k] -ne $a[$k]) { return $false } }
+    $true
+}
+
+$skillsSrc = Join-Path $PSScriptRoot 'skills'
+$skills = @()
+if (Test-Path $skillsSrc) { $skills = @(Get-ChildItem -LiteralPath $skillsSrc -Directory) }
+
+foreach ($r in $skillRoots) {
+    if (-not (Test-Path (Join-Path $HomeDir $r.Parent))) { Write-Host "skip      skills: $(Join-Path $HomeDir $r.Parent) not found"; continue }
+    $root = Join-Path $HomeDir $r.Dir
+    foreach ($s in $skills) {
+        $dest = Join-Path $root $s.Name
+        $exists = Test-Path $dest
+        # Never overwrite a skill of the same name that this repo did not install
+        if ($exists -and -not (Test-Path (Join-Path $dest $Marker))) {
+            throw "$dest exists but was not installed by sync.ps1. Rename or move it, then run again."
+        }
+        if ($exists -and (Test-SameTree (Get-Tree $s.FullName) (Get-Tree $dest))) { Write-Host "ok        skill $($s.Name): $dest"; continue }
+        if ($Check) { Write-Host "outdated  skill $($s.Name): $dest"; $stale++; continue }
+
+        if ($exists) {
+            New-Item -ItemType Directory -Force $backupDir | Out-Null
+            Copy-Item -LiteralPath $dest -Destination (Join-Path $backupDir ('skills-' + $r.Parent.TrimStart('.') + '-' + $s.Name)) -Recurse
+            Remove-Item -LiteralPath $dest -Recurse -Force -Confirm:$false
+        }
+        New-Item -ItemType Directory -Force $root | Out-Null
+        Copy-Item -LiteralPath $s.FullName -Destination $dest -Recurse
+        [IO.File]::WriteAllText((Join-Path $dest $Marker), "Installed by sync.ps1 from Skill-Developer. Edit the repo, not this copy.`n", $Utf8)
+        Write-Host "updated   skill $($s.Name): $dest"
+    }
 }
 
 if ($Check -and $stale -gt 0) { exit 1 }

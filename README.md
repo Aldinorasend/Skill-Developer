@@ -1,14 +1,17 @@
 # Skill Developer
 
-One way of working for every AI coding agent you use. Each agent names its mode, sends a plan with trade-offs before it edits anything, works in small parts, and ends each part with the same report. You steer it with a few words and review one small part at a time.
+One way of working for every AI coding agent you use. Each agent replies in Bahasa Indonesia, names its mode, sends a plan with trade-offs before it edits anything, works in small parts, and ends each part with the same report. You steer it with a few words and review one small part at a time.
 
 ## What is inside
 
 | Path | What it is | Status |
 |---|---|---|
 | `router/ROUTER.md` | The always-on rules: modes, plan first, trade-offs, approval, size limits, hand-off report | Ready |
-| `sync.ps1` | Installs the router into each agent's global instruction file | Ready |
-| `skills/mode-*` | Detailed steps for each mode | Planned (part 2) |
+| `sync.ps1` | Installs the router and the skills into every agent it finds | Ready |
+| `skills/mode-think` | Brainstorm and Discuss: options, evidence, recommendation | Ready |
+| `skills/mode-plan` | The plan, approval, one part at a time, and the hand-off report | Ready |
+| `skills/mode-slicing` | UI-only work: what may and may not change | Ready |
+| `skills/mode-qa` | Writing and running tests, known-bug marks, and the QA report | Ready |
 | `skills/audit` | One audit skill for mobile, web, backend, and integration, with P0–P5 levels | Planned (part 3) |
 | `dist/` | Zip files and paste-ready text for apps that cannot read files | Planned (part 5) |
 
@@ -26,6 +29,8 @@ On macOS or Linux, run `pwsh ./sync.ps1`. Restart each agent afterwards, because
 
 The script writes the router between two markers, `<!-- skill-developer:router:begin -->` and `<!-- skill-developer:router:end -->`. Anything else in the file stays, such as another tool's block. Before it changes a file that has content, it copies the file to `~/.agents/backup/<date-time>/`. It skips agents whose folder does not exist.
 
+Skills are copied whole into `~/.agents/skills/` and `~/.claude/skills/`. Each copy gets a `.skill-developer` file, so the script knows which copies it owns. It refuses to overwrite a skill of the same name that it did not install, and it backs up a copy before replacing it.
+
 | Agent | File the script writes |
 |---|---|
 | Claude Code (also inside T3 Code) | `~/.claude/CLAUDE.md` |
@@ -33,6 +38,13 @@ The script writes the router between two markers, `<!-- skill-developer:router:b
 | Gemini CLI | `~/.gemini/GEMINI.md` |
 | OpenCode | `~/.config/opencode/AGENTS.md` |
 | GitHub Copilot CLI | `~/.copilot/copilot-instructions.md` |
+
+| Skill folder | Read by |
+|---|---|
+| `~/.agents/skills/` | Codex, Cursor, Gemini CLI, Copilot CLI, OpenCode |
+| `~/.claude/skills/` | Claude Code. Cursor and OpenCode read it too, so they may list each skill twice |
+
+For Claude Desktop, claude.ai, and ChatGPT, upload a skill folder as a zip in the app's skill settings. ChatGPT offers skills only on some plans.
 
 Apps that keep instructions in their settings need a manual paste of `router/ROUTER.md`:
 
@@ -50,7 +62,7 @@ powershell -ExecutionPolicy Bypass -File .\sync.ps1 -Check
 
 Each line says `ok`, `outdated`, or `skip`, and the script exits with code 1 if anything is outdated.
 
-Then open a new session in an agent and send `fix this typo`. It should start with `Mode: Chore` and send a plan instead of editing.
+Then open a new session in an agent and send `fix this typo`. It should start with `Mode: Chore` and send a plan in Bahasa Indonesia instead of editing. To see the skills, run `/skills` in Claude Code, or `/skills list` in Gemini CLI and Copilot CLI.
 
 ## How to steer
 
@@ -77,7 +89,7 @@ Indonesian and English words both work.
 
 ## Change the rules
 
-1. Edit `router/ROUTER.md`.
+1. Edit `router/ROUTER.md` or a `SKILL.md` in `skills/`. Keep instructions in English and the output templates in Bahasa Indonesia.
 2. Run `.\sync.ps1`, then `.\sync.ps1 -Check`.
 3. Paste the new text into the apps in the manual table.
 4. Commit and push, so other machines get the same version.
@@ -92,4 +104,4 @@ Never edit the copies in each agent's file, because the next sync replaces them.
 
 ## Remove it
 
-Delete everything between the two markers, markers included, in each file from the install table. Older versions of each file are in `~/.agents/backup/`.
+Delete everything between the two markers, markers included, in each file from the install table. Delete each skill folder that holds a `.skill-developer` file. Older versions of each file are in `~/.agents/backup/`.

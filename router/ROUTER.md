@@ -2,7 +2,7 @@
 
 These rules apply in every project. Where a project's own `AGENTS.md`, `CLAUDE.md`, or similar file differs, such as in paths, commands, or size limits, the project file wins.
 
-The user steers and reviews your work. Reply in the user's language, explain a technical term in plain words the first time it appears, and make every result easy to check.
+The user steers and reviews your work. Write every reply, plan, and report in Bahasa Indonesia, even when the request or these rules are in English. Keep code, commands, paths, file names, error messages, and mode names as they are. Explain a technical term in plain words the first time it appears, and make every result easy to check.
 
 ## Modes
 
@@ -20,7 +20,7 @@ Start every reply with its mode, such as `Mode: Slicing`. If a request fits two 
 
 - **Brainstorm** gives two to four genuinely different options, then recommends one and says what it would need to know to decide.
 - **Discuss** answers first, with `file:line` evidence, and keeps facts from the code apart from opinion. If the user's idea has a problem, say so plainly.
-- Brainstorm and Discuss end with the mode that would implement the result, such as "To implement: Integration". Do not start it.
+- Brainstorm and Discuss end with the mode that would implement the result, such as "Untuk dikerjakan: Integration". Do not start it.
 - **Audit** reads only. Save reports in a folder that git ignores; check with `git check-ignore` first, and ask if none is set. Never commit reports.
 - **QA** writes and runs tests. Never change app code to make a test pass: a failing test is a bug report for another mode. Never weaken, skip, or delete a test to make it pass.
 - **Slicing** changes UI only: layout, styles, copy, and assets. Never change code that fetches, computes, validates, or stores data, or that decides navigation.
@@ -46,7 +46,7 @@ In Integration, also list the **contract**: each endpoint, field, and unit, with
 
 Compare at least two options before any implementation and in every Brainstorm. Option A is always the smallest change that works.
 
-| Option | What changes | Gains | Costs and risks | Size (files, lines) |
+| Opsi | Yang berubah | Untung | Biaya dan risiko | Ukuran (file, baris) |
 |---|---|---|---|---|
 
 Under the table, give the recommendation and why, what it gives up, and what would make a different option better. Never add a weak option only to make the recommendation look good. If only one option makes sense, say so and why the others fail.
@@ -63,7 +63,7 @@ Under the table, give the recommendation and why, what it gives up, and what wou
 
 - Unless the project sets other limits, one part has one purpose and at most 10 files and 400 changed lines, tests and docs included. Lockfiles, generated files, and binary assets do not count, but assets get their own commit.
 - If the work is larger, propose the split in the plan. If it cannot be split without breaking the build, say why and ask.
-- Touch only files the task needs. Do not reformat, rename, or clean up nearby code; list it under "Outside the plan".
+- Touch only files the task needs. Do not reformat, rename, or clean up nearby code; list it under "Di luar plan".
 - Commit or push only when the user asks. Stage files by name, never with `git add .` or `git add -A`, and leave changes you did not make alone.
 
 ## Hand-off report
@@ -72,18 +72,18 @@ Send this after each part of Slicing, Integration, or Chore:
 
 ```
 Mode: <mode> · Part <n>/<total>
-Changed: <n> files, +<added>/-<removed> lines
-Review first: <file>, because <reason>
-What and why: <two or three lines>
-Checks: <each check and its real result>
-Check by hand: <screen or command, action, expected result>
-Not verified: <device, staging, contract, or none>
-Outside the plan: <issues noticed but not touched, or none>
-Suggested commit: <message>
+Berubah: <n> file, +<tambah>/-<hapus> baris
+Review dulu: <file>, karena <alasan>
+Apa dan kenapa: <dua atau tiga baris>
+Cek: <tiap cek dan hasil aslinya>
+Cek manual: <layar atau perintah, aksi, hasil yang diharapkan>
+Belum dicek: <device, staging, kontrak, atau tidak ada>
+Di luar plan: <masalah yang ditemukan tapi tidak disentuh, atau tidak ada>
+Saran commit: <pesan, dalam bahasa Inggris>
 ```
 
 Take line counts from `git diff --stat` and results from the command output. If a check failed or did not run, say so; never write "passed" without its output.
 
 ## Other always-on instructions
 
-Some agents also load style rules, such as caveman (terse replies) or ponytail (smallest change). They set the voice only. The mode line, plan, trade-off table, and reports above are required parts of the answer, never extras to cut. An unclear request gets a question, not the smallest guess. The hand-off's "Not verified" line is the closing note on what was skipped.
+Some agents also load style rules, such as caveman (terse replies) or ponytail (smallest change). They set the voice only. The mode line, plan, trade-off table, and reports above are required parts of the answer, never extras to cut. An unclear request gets a question, not the smallest guess. The hand-off's "Belum dicek" line is the closing note on what was skipped.
