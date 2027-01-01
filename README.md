@@ -1,0 +1,95 @@
+# Skill Developer
+
+One way of working for every AI coding agent you use. Each agent names its mode, sends a plan with trade-offs before it edits anything, works in small parts, and ends each part with the same report. You steer it with a few words and review one small part at a time.
+
+## What is inside
+
+| Path | What it is | Status |
+|---|---|---|
+| `router/ROUTER.md` | The always-on rules: modes, plan first, trade-offs, approval, size limits, hand-off report | Ready |
+| `sync.ps1` | Installs the router into each agent's global instruction file | Ready |
+| `skills/mode-*` | Detailed steps for each mode | Planned (part 2) |
+| `skills/audit` | One audit skill for mobile, web, backend, and integration, with P0–P5 levels | Planned (part 3) |
+| `dist/` | Zip files and paste-ready text for apps that cannot read files | Planned (part 5) |
+
+The router is always loaded, so its rules apply even when no skill matches the request. Skills hold the longer checklists and load only when a mode needs them.
+
+## Install
+
+```powershell
+git clone https://github.com/Aldinorasend/Skill-Developer.git
+cd Skill-Developer
+powershell -ExecutionPolicy Bypass -File .\sync.ps1
+```
+
+On macOS or Linux, run `pwsh ./sync.ps1`. Restart each agent afterwards, because most read their instruction file only when a session starts.
+
+The script writes the router between two markers, `<!-- skill-developer:router:begin -->` and `<!-- skill-developer:router:end -->`. Anything else in the file stays, such as another tool's block. Before it changes a file that has content, it copies the file to `~/.agents/backup/<date-time>/`. It skips agents whose folder does not exist.
+
+| Agent | File the script writes |
+|---|---|
+| Claude Code (also inside T3 Code) | `~/.claude/CLAUDE.md` |
+| Codex | `~/.codex/AGENTS.md` |
+| Gemini CLI | `~/.gemini/GEMINI.md` |
+| OpenCode | `~/.config/opencode/AGENTS.md` |
+| GitHub Copilot CLI | `~/.copilot/copilot-instructions.md` |
+
+Apps that keep instructions in their settings need a manual paste of `router/ROUTER.md`:
+
+| App | Where to paste |
+|---|---|
+| Cursor | Settings, Rules, User Rules |
+| Claude Desktop and claude.ai | Settings, Profile, personal preferences |
+| ChatGPT | Settings, Personalization, custom instructions. Long text may not fit, so paste the Modes and Approval sections first |
+
+## Check that it works
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\sync.ps1 -Check
+```
+
+Each line says `ok`, `outdated`, or `skip`, and the script exits with code 1 if anything is outdated.
+
+Then open a new session in an agent and send `fix this typo`. It should start with `Mode: Chore` and send a plan instead of editing.
+
+## How to steer
+
+| You write | The agent |
+|---|---|
+| `brainstorm ways to show promos` | Compares options in a table and recommends one. Edits nothing |
+| `explain why the home screen goes blank` | Answers with `file:line` evidence. Edits nothing |
+| `audit the home feature` | Reports findings. Edits nothing except the report |
+| `write tests for the deal mapper` | QA: writes and runs tests, never app code |
+| `slicing the promo card from this design` | Sends a plan for UI-only changes |
+| `integrate the promo section with the API` | Sends a plan with the API contract and open questions |
+| `refactor the duplicated mapper` | Sends a plan for the clean-up |
+
+| Reply | Meaning |
+|---|---|
+| `ok`, `go`, `gas` | Approve the whole plan |
+| `go part 1`, `gas part 1` | Approve only part 1 |
+| `next`, `lanjut` | Start the next part |
+| `why option B?` | A question, not approval. The agent answers and waits |
+| `no plan`, `tanpa plan` | Skip the plan for this request |
+| `stop` | Stop now and report what is done and what is half done |
+
+Indonesian and English words both work.
+
+## Change the rules
+
+1. Edit `router/ROUTER.md`.
+2. Run `.\sync.ps1`, then `.\sync.ps1 -Check`.
+3. Paste the new text into the apps in the manual table.
+4. Commit and push, so other machines get the same version.
+
+Never edit the copies in each agent's file, because the next sync replaces them.
+
+## Which rules win
+
+1. The project's own `AGENTS.md`, `CLAUDE.md`, or similar file, for its paths, commands, and limits.
+2. This router.
+3. Style rules such as caveman or ponytail, which set only the voice.
+
+## Remove it
+
+Delete everything between the two markers, markers included, in each file from the install table. Older versions of each file are in `~/.agents/backup/`.
