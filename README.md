@@ -12,7 +12,7 @@ One way of working for every AI coding agent you use. Each agent replies in Baha
 | `skills/mode-plan` | The plan, approval, one part at a time, and the hand-off report | Ready |
 | `skills/mode-slicing` | UI-only work: what may and may not change | Ready |
 | `skills/mode-qa` | Writing and running tests, known-bug marks, and the QA report | Ready |
-| `skills/audit` | One audit skill for mobile, web, backend, and integration, with P0–P5 levels | Planned (part 3) |
+| `skills/audit` | One audit skill for mobile, web, backend, and integration, with P0–P5 levels, per-platform checklists in `references/`, and a scanner in `scripts/scan.py` (needs Python 3) | Ready |
 | `dist/` | Zip files and paste-ready text for apps that cannot read files | Planned (part 5) |
 
 The router is always loaded, so its rules apply even when no skill matches the request. Skills hold the longer checklists and load only when a mode needs them.
