@@ -15,7 +15,8 @@ Satu cara kerja yang sama untuk semua AI coding agent yang kamu pakai. Setiap ag
 | `skills/mode-slicing` | Kerja khusus UI: apa yang boleh dan tidak boleh diubah | Siap |
 | `skills/mode-qa` | Menulis dan menjalankan test, menandai bug yang sudah diketahui, dan laporan QA | Siap |
 | `skills/audit` | Satu skill audit untuk mobile, web, backend, dan integrasi. Pakai level P0–P5, checklist per platform di `references/`, dan scanner di `scripts/scan.py` (butuh Python 3) | Siap |
-| `dist/` | File zip dan teks siap tempel untuk aplikasi yang tidak bisa membaca file | Direncanakan (part 5) |
+| `router/ROUTER-short.md` | Router versi pendek (sekitar 1.100 karakter) untuk aplikasi dengan batas panjang teks, seperti ChatGPT | Siap |
+| `pack.ps1` | Membuat `dist/<skill>.zip` untuk diupload ke aplikasi yang tidak bisa membaca folder. `dist/` tidak masuk git | Siap |
 
 Router selalu dimuat, jadi aturannya tetap berlaku walaupun tidak ada skill yang cocok dengan permintaan. Skills berisi checklist yang lebih panjang, dan hanya dimuat saat sebuah mode membutuhkannya.
 
@@ -50,15 +51,25 @@ Skills disalin utuh ke `~/.agents/skills/` dan `~/.claude/skills/`. Setiap salin
 | `~/.agents/skills/` | Codex, Cursor, Gemini CLI, Copilot CLI, OpenCode |
 | `~/.claude/skills/` | Claude Code. Cursor dan OpenCode juga membacanya, jadi setiap skill bisa muncul dua kali |
 
-Untuk Claude Desktop, claude.ai, dan ChatGPT, upload folder skill sebagai zip lewat pengaturan skill di aplikasinya. Di ChatGPT, skills hanya tersedia di paket tertentu.
+### Aplikasi yang tidak bisa membaca folder
 
-Aplikasi yang menyimpan instruksi di pengaturannya perlu kamu tempel `router/ROUTER.md` secara manual:
+Claude Desktop, claude.ai, dan ChatGPT menerima skill sebagai file zip. Buat zip-nya dulu:
 
-| Aplikasi | Tempel di |
-|---|---|
-| Cursor | Settings, Rules, User Rules |
-| Claude Desktop dan claude.ai | Settings, Profile, personal preferences |
-| ChatGPT | Settings, Personalization, custom instructions. Teks panjang mungkin tidak muat, jadi tempel bagian Modes dan Approval lebih dulu |
+```powershell
+powershell -ExecutionPolicy Bypass -File .\pack.ps1
+```
+
+Hasilnya ada di `dist/`, satu zip untuk setiap skill. Upload setiap zip lewat pengaturan skill di aplikasinya. Di ChatGPT, skills hanya tersedia di paket tertentu. Setiap kali skill berubah, jalankan `pack.ps1` lagi lalu upload ulang.
+
+Router juga harus kamu tempel manual di pengaturan aplikasi:
+
+| Aplikasi | Tempel file ini | Di |
+|---|---|---|
+| Cursor | `router/ROUTER.md` | Settings, Rules, User Rules |
+| Claude Desktop dan claude.ai | `router/ROUTER.md` | Settings, Profile, personal preferences |
+| ChatGPT | `router/ROUTER-short.md` | Settings, Personalization, custom instructions, kolom tentang cara ChatGPT merespons |
+
+Kalau `ROUTER.md` berubah, ubah juga `ROUTER-short.md` supaya isinya tetap sama.
 
 ## Cek apakah sudah jalan
 
@@ -101,7 +112,7 @@ Kata dalam Bahasa Indonesia maupun bahasa Inggris sama-sama bisa dipakai.
 
 1. Edit `router/ROUTER.md` atau `SKILL.md` di `skills/`. Tulis instruksinya dalam bahasa Inggris, dan template output-nya dalam Bahasa Indonesia.
 2. Jalankan `.\sync.ps1`, lalu `.\sync.ps1 -Check`.
-3. Tempel teks baru ke aplikasi yang ada di tabel tempel manual.
+3. Jalankan `.\pack.ps1`, upload ulang zip yang berubah, lalu tempel teks router baru ke aplikasi di tabel tempel manual.
 4. Commit dan push, supaya komputer lain mendapat versi yang sama.
 5. Kalau isi README berubah, ubah juga `README.en.md`.
 

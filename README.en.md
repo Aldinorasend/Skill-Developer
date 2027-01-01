@@ -15,7 +15,8 @@ One way of working for every AI coding agent you use. Each agent replies in Baha
 | `skills/mode-slicing` | UI-only work: what may and may not change | Ready |
 | `skills/mode-qa` | Writing and running tests, known-bug marks, and the QA report | Ready |
 | `skills/audit` | One audit skill for mobile, web, backend, and integration, with P0–P5 levels, per-platform checklists in `references/`, and a scanner in `scripts/scan.py` (needs Python 3) | Ready |
-| `dist/` | Zip files and paste-ready text for apps that cannot read files | Planned (part 5) |
+| `router/ROUTER-short.md` | A short router (about 1,100 characters) for apps with a text limit, such as ChatGPT | Ready |
+| `pack.ps1` | Builds `dist/<skill>.zip` to upload to apps that cannot read folders. `dist/` is not in git | Ready |
 
 The router is always loaded, so its rules apply even when no skill matches the request. Skills hold the longer checklists and load only when a mode needs them.
 
@@ -46,15 +47,25 @@ Skills are copied whole into `~/.agents/skills/` and `~/.claude/skills/`. Each c
 | `~/.agents/skills/` | Codex, Cursor, Gemini CLI, Copilot CLI, OpenCode |
 | `~/.claude/skills/` | Claude Code. Cursor and OpenCode read it too, so they may list each skill twice |
 
-For Claude Desktop, claude.ai, and ChatGPT, upload a skill folder as a zip in the app's skill settings. ChatGPT offers skills only on some plans.
+### Apps that cannot read folders
 
-Apps that keep instructions in their settings need a manual paste of `router/ROUTER.md`:
+Claude Desktop, claude.ai, and ChatGPT take skills as zip files. Build them first:
 
-| App | Where to paste |
-|---|---|
-| Cursor | Settings, Rules, User Rules |
-| Claude Desktop and claude.ai | Settings, Profile, personal preferences |
-| ChatGPT | Settings, Personalization, custom instructions. Long text may not fit, so paste the Modes and Approval sections first |
+```powershell
+powershell -ExecutionPolicy Bypass -File .\pack.ps1
+```
+
+Each skill gets one zip in `dist/`. Upload each zip in the app's skill settings. ChatGPT offers skills only on some plans. When a skill changes, run `pack.ps1` again and upload it again.
+
+Paste the router into the app's settings by hand:
+
+| App | Paste this file | Where |
+|---|---|---|
+| Cursor | `router/ROUTER.md` | Settings, Rules, User Rules |
+| Claude Desktop and claude.ai | `router/ROUTER.md` | Settings, Profile, personal preferences |
+| ChatGPT | `router/ROUTER-short.md` | Settings, Personalization, custom instructions, the field about how ChatGPT should respond |
+
+When `ROUTER.md` changes, change `ROUTER-short.md` to match.
 
 ## Check that it works
 
@@ -93,7 +104,7 @@ Indonesian and English words both work.
 
 1. Edit `router/ROUTER.md` or a `SKILL.md` in `skills/`. Keep instructions in English and the output templates in Bahasa Indonesia.
 2. Run `.\sync.ps1`, then `.\sync.ps1 -Check`.
-3. Paste the new text into the apps in the manual table.
+3. Run `.\pack.ps1`, upload the changed zips again, and paste the new router text into the apps in the manual table.
 4. Commit and push, so other machines get the same version.
 
 Never edit the copies in each agent's file, because the next sync replaces them.
