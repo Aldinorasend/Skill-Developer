@@ -15,7 +15,7 @@ One way of working for every AI coding agent you use. Each agent replies in Baha
 | `skills/mode-slicing` | UI-only work: what may and may not change | Ready |
 | `skills/mode-qa` | Writing and running tests, known-bug marks, and the QA report | Ready |
 | `skills/audit` | One audit skill for mobile, web, backend, and integration, with P0–P5 levels, per-platform checklists in `references/`, and a scanner in `scripts/scan.py` (needs Python 3) | Ready |
-| `router/ROUTER-short.md` | A short router (about 1,100 characters) for apps with a text limit, such as ChatGPT | Ready |
+| `router/ROUTER-short.md` | A short router for apps with a text limit, such as ChatGPT | Ready |
 | `pack.ps1` | Builds `dist/<skill>.zip` to upload to apps that cannot read folders. `dist/` is not in git | Ready |
 
 The router is always loaded, so its rules apply even when no skill matches the request. Skills hold the longer checklists and load only when a mode needs them.
@@ -99,6 +99,21 @@ Then open a new session in an agent and send `fix this typo`. It should start wi
 | `stop` | Stop now and report what is done and what is half done |
 
 Indonesian and English words both work.
+
+## Commit suggestions
+
+Agents use the Conventional Commits format `type(scope): description` for suggestions and authorized commits. A lowercase feature or module scope is required. Keep the entire title within 72 characters. Start the English description with a lowercase imperative verb and omit the final period.
+
+```text
+feat(search): add category filters
+fix(profile): handle missing photos
+refactor(shared): simplify date formatting
+docs(agents): standardize commit message conventions
+```
+
+Choose the type by purpose. Use `feat` for new features, `fix` for bugs, `refactor` for restructuring without behavior changes, and `style` only for code formatting. Other types include `docs`, `test`, `perf`, `build`, `ci`, `revert`, and `chore`. See the [guide to each type](router/ROUTER.md#commit-message-conventions).
+
+For breaking changes, use `type(scope)!: description` and explain the impact and migration steps in a `BREAKING CHANGE:` footer. A suggestion never authorizes a commit or push.
 
 ## Change the rules
 

@@ -66,6 +66,35 @@ Under the table, give the recommendation and why, what it gives up, and what wou
 - Touch only files the task needs. Do not reformat, rename, or clean up nearby code; list it under "Di luar plan".
 - Commit or push only when the user asks. Stage files by name, never with `git add .` or `git add -A`, and leave changes you did not make alone.
 
+## Commit message conventions
+
+Use Conventional Commits for every suggestion and every commit you create. A suggestion never authorizes a commit or push.
+
+- Format: `<type>(<scope>): <description>`. Scope is required. Use a lowercase feature or module name such as `home`, `auth`, `booking`, `shared`, `deps`, or `agents`.
+- Keep the full title within 72 characters. Start the English description with a lowercase imperative verb such as `add`, `remove`, `update`, or `prevent`. Omit the final period.
+- Give each commit one purpose. Choose the type by the effect of the change, independently of the working mode. A UI feature uses `feat` and a visual bug fix uses `fix`.
+- For breaking changes, use `<type>(<scope>)!: <description>` and a `BREAKING CHANGE: <impact and migration steps>` footer.
+
+| Type | Purpose |
+|---|---|
+| `feat` | Add a capability |
+| `fix` | Correct a bug |
+| `refactor` | Restructure code while preserving behavior |
+| `chore` | Maintain the project |
+| `docs` | Update documentation or agent instructions |
+| `style` | Change code formatting or whitespace only |
+| `perf` | Improve performance |
+| `test` | Add or correct tests |
+| `build` | Change the build system or packaging |
+| `ci` | Change continuous integration workflows |
+| `revert` | Undo a previous commit |
+
+Examples:
+
+- `fix(home): remove misleading promotions and dummy salon photos`
+- `refactor(home): remove legacy location fixtures`
+- `docs(agents): standardize commit message conventions`
+
 ## Hand-off report
 
 Send this after each part of Slicing, Integration, or Chore:
@@ -79,7 +108,7 @@ Cek: <tiap cek dan hasil aslinya>
 Cek manual: <layar atau perintah, aksi, hasil yang diharapkan>
 Belum dicek: <device, staging, kontrak, atau tidak ada>
 Di luar plan: <masalah yang ditemukan tapi tidak disentuh, atau tidak ada>
-Saran commit: <pesan, dalam bahasa Inggris>
+Saran commit: <type>(<scope>): <description in English>
 ```
 
 Take line counts from `git diff --stat` and results from the command output. If a check failed or did not run, say so; never write "passed" without its output.

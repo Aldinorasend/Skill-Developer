@@ -74,6 +74,12 @@ Only a clear yes is approval: "ok", "yes", "go", "approve", "gas", "lanjut", "se
 
 ## 6. Hand off and wait
 
+Before suggesting or creating a commit, check the actual diff. Use `type(scope): description` with a lowercase feature or module scope. Start the English description with a lowercase imperative verb, omit the final period, and keep the whole title within 72 characters.
+
+Choose the type by purpose, independent of mode. Use `feat` for new capabilities, `fix` for bugs, `refactor` for restructuring without behavior changes, and `style` only for code formatting. Use `docs` for documentation, `test` for tests, `perf` for performance, `build` for packaging or build tools, `ci` for pipelines, `revert` to undo a commit, and `chore` for other maintenance.
+
+For breaking changes, use `type(scope)!: description` and a `BREAKING CHANGE:` footer explaining the impact and migration. A suggestion never grants permission to commit or push.
+
 ```
 Mode: <mode> · Part <n>/<total>
 Berubah: <n> file, +<tambah>/-<hapus> baris
@@ -83,7 +89,7 @@ Cek: <tiap cek dan hasil aslinya>
 Cek manual: <layar atau perintah, aksi, hasil yang diharapkan>
 Belum dicek: <device, staging, kontrak, atau tidak ada>
 Di luar plan: <masalah yang ditemukan tapi tidak disentuh, atau tidak ada>
-Saran commit: <pesan, dalam bahasa Inggris>
+Saran commit: <type>(<scope>): <description in English>
 ```
 
 Then wait for "next" or "lanjut". Commit only when the user asks, and stage files by name. On "stop", report what is finished, what is half done, and which files changed.

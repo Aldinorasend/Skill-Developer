@@ -15,7 +15,7 @@ Satu cara kerja yang sama untuk semua AI coding agent yang kamu pakai. Setiap ag
 | `skills/mode-slicing` | Kerja khusus UI: apa yang boleh dan tidak boleh diubah | Siap |
 | `skills/mode-qa` | Menulis dan menjalankan test, menandai bug yang sudah diketahui, dan laporan QA | Siap |
 | `skills/audit` | Satu skill audit untuk mobile, web, backend, dan integrasi. Pakai level P0–P5, checklist per platform di `references/`, dan scanner di `scripts/scan.py` (butuh Python 3) | Siap |
-| `router/ROUTER-short.md` | Router versi pendek (sekitar 1.100 karakter) untuk aplikasi dengan batas panjang teks, seperti ChatGPT | Siap |
+| `router/ROUTER-short.md` | Router versi pendek untuk aplikasi dengan batas panjang teks, seperti ChatGPT | Siap |
 | `pack.ps1` | Membuat `dist/<skill>.zip` untuk diupload ke aplikasi yang tidak bisa membaca folder. `dist/` tidak masuk git | Siap |
 
 Router selalu dimuat, jadi aturannya tetap berlaku walaupun tidak ada skill yang cocok dengan permintaan. Skills berisi checklist yang lebih panjang, dan hanya dimuat saat sebuah mode membutuhkannya.
@@ -107,6 +107,21 @@ Untuk melihat daftar skills:
 | `stop` | Berhenti sekarang, lalu laporkan apa yang sudah selesai dan apa yang baru setengah jalan |
 
 Kata dalam Bahasa Indonesia maupun bahasa Inggris sama-sama bisa dipakai.
+
+## Saran commit
+
+Agent memakai format Conventional Commits `type(scope): description` untuk saran dan commit yang kamu izinkan. Scope wajib diisi nama fitur atau modul dengan huruf kecil. Judul maksimal 72 karakter. Awali deskripsi bahasa Inggris dengan kata kerja perintah berhuruf kecil dan hilangkan titik di akhir.
+
+```text
+feat(search): add category filters
+fix(profile): handle missing photos
+refactor(shared): simplify date formatting
+docs(agents): standardize commit message conventions
+```
+
+Pilih tipe berdasarkan tujuan perubahan. Gunakan `feat` untuk fitur baru, `fix` untuk perbaikan bug, `refactor` untuk penataan kode tanpa perubahan perilaku, dan `style` khusus format kode. Tipe lain meliputi `docs`, `test`, `perf`, `build`, `ci`, `revert`, dan `chore`. Lihat [panduan tiap tipe](router/ROUTER.md#commit-message-conventions).
+
+Jika perubahan memutus kompatibilitas, gunakan `type(scope)!: description` dan jelaskan dampak serta langkah migrasi di bagian akhir pesan dengan penanda `BREAKING CHANGE:`. Saran commit tidak memberi izin untuk commit atau push.
 
 ## Mengubah aturan
 

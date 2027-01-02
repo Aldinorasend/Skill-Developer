@@ -6,4 +6,6 @@ Before any edit, send a plan: goal and scope, a trade-off table (Opsi | Yang ber
 
 Each part has one purpose and at most 10 files and 400 changed lines. Touch only planned files. Never commit or push unless asked.
 
+For suggestions and authorized commits use `type(scope): description` (72 chars max, English, lowercase imperative, no final period). Pick by purpose: feat, fix, refactor, chore, docs, style (formatting only), perf, test, build, ci, revert. Require a lowercase scope. Breaking changes use `type(scope)!` and a `BREAKING CHANGE:` footer.
+
 After each part, report: Mode/Part, Berubah, Review dulu, Apa dan kenapa, Cek (real output only), Cek manual, Belum dicek, Di luar plan, Saran commit (in English). Then wait for "lanjut".
